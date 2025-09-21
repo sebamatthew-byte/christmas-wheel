@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christmas Spinner Wheel</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #f0f8ff; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+            flex-direction: column; 
+        }
+        #wheel { 
+            width: 300px; 
+            height: 300px; 
+            border-radius: 50%; 
+            position: relative; 
+            overflow: hidden; 
+            border: 5px solid #fff; 
+            box-shadow: 0 0 20px rgba(0,0,0,0.3); 
+            transition: transform 4s cubic-bezier(0.23, 1, 0.32, 1); 
+        }
+        .segment { 
+            position: absolute; 
+            width: 50%; 
+            height: 50%; 
+            top: 0; 
+            left: 50%; 
+            transform-origin: 0% 100%; 
+            background: transparent; 
+            border: 2px solid #fff; 
+            display: flex; 
+            align-items: flex-start; 
+            justify-content: center; 
+            font-weight: bold; 
+            color: white; 
+            font-size: 12px; 
+            padding-top: 10px; 
+        }
+        .win { background: linear-gradient(135deg, #4CAF50, #45a049); }
+        .lose { background: linear-gradient(135deg, #f44336, #da190b); }
+        #pointer { 
+            position: absolute; 
+            top: -10px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            width: 0; 
+            height: 0; 
+            border-left: 15px solid transparent; 
+            border-right: 15px solid transparent; 
+            border-top: 30px solid #333; 
+            z-index: 10; 
+        }
+        #result { 
+            margin-top: 20px; 
+            text-align: center; 
+            font-size: 18px; 
+            min-height: 50px; 
+        }
+        button { 
+            margin-top: 20px; 
+            padding: 10px 20px; 
+            font-size: 16px; 
+            background: #ff6b6b; 
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+        }
+        button:hover { background: #ff5252; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <div id="wheel"></div>
+    <div id="pointer"></div>
+    <button onclick="spin()">Spin the Wheel! 🎄</button>
+    <div id="result"></div>
+
+    <script>
+        // 35 outcomes: 5 winners, 30 losers
+        const outcomes = [
+            { code: '8LE19Y5K', message: 'WINNER! Redeem code 8LE19Y5K for $10 gift card 🎁', type: 'win' },
+            { code: 'Q23R6OEL', message: 'WINNER! Redeem code Q23R6OEL for $10 gift card 🎁', type: 'win' },
+            { code: '4HMNBWW3', message: 'WINNER! Redeem code 4HMNBWW3 for $10 gift card 🎁', type: 'win' },
+            { code: '9NN9MI65', message: 'WINNER! Redeem code 9NN9MI65 for $10 gift card 🎁', type: 'win' },
+            { code: 'OC03S1RP', message: 'WINNER! Redeem code OC03S1RP for $10 gift card 🎁', type: 'win' },
+            { code: 'I82L67T3', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: '61LE8HM0', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: '16B6G8LW', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'PMQ0VEN1', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'MK3FJCO3', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'M8KH23V1', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: '6OICXIY5', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'UUBM2LY8', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'J1416ASP', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'P031FMLG', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'L88MF2LA', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'DQPBAW5K', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'L52EL9LJ', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'ZO7U3PC4', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'VJ5O5RLK', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'UUVZNH08', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'VCO8K4LY', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'AW0N0EJA', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: '09GZFXP6', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'G6VR7A0H', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'T7M2K9P1', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'X4L8Q3W7', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'B9N5Z1R2', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'F3P7V8T4', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'K2J6M0Y9', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'R8W4H5L3', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'N1T9X2P6', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'Y5Q3C7M8', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'Z6R2V9K4', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' },
+            { code: 'A7L3P8W1', message: 'No win this time. Ho ho... try again next year! 😅', type: 'lose' }
+        ];
+
+        // Build wheel segments (8 total: 3 win, 5 lose)
+        const wheel = document.getElementById('wheel');
+        const numSegments = 8;
+        for (let i = 0; i < numSegments; i++) {
+            const segment = document.createElement('div');
+            segment.className = `segment ${i < 3 ? 'win' : 'lose'}`;
+            segment.textContent = i < 3 ? 'WIN!' : 'TRY AGAIN';
+            segment.style.transform = `rotate(${i * (360 / numSegments)}deg)`;
+            wheel.appendChild(segment);
+        }
+
+        let isSpinning = false;
+
+        function spin() {
+            if (isSpinning) return;
+            isSpinning = true;
+            const spinBtn = document.querySelector('button');
+            spinBtn.disabled = true;
+            spinBtn.textContent = 'Spinning...';
+
+            // Get ID from URL (1-35)
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = parseInt(urlParams.get('id')) || 1; // Default to 1 if missing
+            const outcomeIndex = (id - 1) % outcomes.length; // Maps 1-35 to 0-34
+            const outcome = outcomes[outcomeIndex];
+
+            // Rigged spin: Random degrees + fixed offset to land on win/lose segment
+            const baseRotation = 360 * 5; // 5 full spins
+            const segmentAngle = 360 / numSegments;
+            const fixedOffset = outcome.type === 'win' ? 0 : segmentAngle * 3; // Win (0-90°) or lose (135-270°)
+            const randomOffset = Math.random() * segmentAngle;
+            const totalRotation = baseRotation + fixedOffset + randomOffset;
+
+            wheel.style.transform = `rotate(${totalRotation}deg)`;
+
+            // Show result after spin
+            setTimeout(() => {
+                document.getElementById('result').innerHTML = `
+                    <strong>Your Code: ${outcome.code}</strong><br>
+                    ${outcome.message}
+                `;
+                spinBtn.textContent = 'Spin Again?';
+                spinBtn.disabled = false;
+                isSpinning = false;
+            }, 4000); // Match CSS transition duration
+        }
+    </script>
+</body>
+</html>
